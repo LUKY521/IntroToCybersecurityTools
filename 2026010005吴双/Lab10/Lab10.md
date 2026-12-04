@@ -138,7 +138,9 @@ run answers.txt
 
 姓名及 10 位学号：吴双　2026010005
 
-**判断依据**　本人输入为 `answers.txt` 文件的第一行文字，`phase_1` 中的对照数据来自程序自身数据段 `0x402400` 处的字符串（`x/s 0x402400` 读出），两项比较数据由 `strings_not_equal` 逐字节比较。比较函数返回后 `info registers rax` 显示 `rax 0x0`，说明两段文字相同；紧随其后的 `test eax,eax` 与 `x/i $rip` 显示当前指令为 `je 0x400ef7 <phase_1+23>`，即 `rax` 为 0 时条件跳转成立，程序跳到 `phase_1+23` 处执行 `add rsp,0x8` 和 `ret` 正常返回 `main`，跳过了 `phase_1+18` 处的 `call explode_bomb`，因此本次执行不爆炸并打印出第一关通过提示。
+**判断依据**　用两三句话说明两项比较数据分别来自哪里，写出自己观察到的比较结果和条件跳转指令，并说明该次执行为什么能通过。用“本人输入”和对照数据的来源描述字符串即可，完整通关文字留在本地。
+
+> 本人输入为 `answers.txt` 文件的第一行文字，`phase_1` 中的对照数据来自程序自身数据段 `0x402400` 处的字符串（用 `x/s 0x402400` 读出），两项比较数据由 `strings_not_equal` 逐字节比较。比较函数返回后 `info registers rax` 显示 `rax 0x0`，说明两段文字相同；紧随其后的 `test eax,eax` 与 `x/i $rip` 显示当前指令为 `je 0x400ef7 <phase_1+23>`，即 `rax` 为 0 时条件跳转成立，程序跳到 `phase_1+23` 处执行 `add rsp,0x8` 和 `ret` 正常返回 `main`，跳过了 `phase_1+18` 处的 `call explode_bomb`，因此本次执行不爆炸并打印出第一关通过提示 `Phase 1 defused. How about the next one?`。
 
 **图 1　命中断点**　第一次从键盘输入测试文字后，截下你输入的测试文字和 GDB 停在 `phase_1` 的断点提示。
 
