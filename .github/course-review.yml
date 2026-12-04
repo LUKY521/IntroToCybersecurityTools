@@ -525,3 +525,49 @@ assignments:
         lab10_branch.png 显示比较函数返回后用于解释分支的一项实际读数，以及对应的条件跳转指令。接受不同的 GDB 查看命令和等价数值表示。
       - >-
         lab10_phase1.png 显示继续运行的 GDB 命令（含简写）和第一关通过提示 Phase 1 defused. How about the next one?，且不能出现 BOOM!!! 或 The bomb has blown up. 等爆炸提示；通过后程序停在等待第二关输入的状态、未返回 (gdb) 提示符属正常现象。三张图均来自本人 Kali GDB 操作，关键文字清晰即可，允许不同终端布局。
+  Lab11:
+    enabled: true
+    deadline: "2026-12-12T00:00:00+08:00"
+    grading:
+      mode: tiered
+      max_points: "10.00"
+    min_nonempty_lines: 0
+    allow_extra_files: false
+    report_template: homework/Lab11/Lab11.md
+    required_files:
+      - Lab11.md
+      - imgs/lab11_scanf.png
+      - imgs/lab11_file.png
+      - imgs/lab11_phase1.png
+    # 模板中两处源码占位注释含 `/* ... */`，学生替换为本人 C 源码后 `*` 数量可能低于模板，因此不检查 `*`。
+    template_metrics:
+      enabled: true
+      report_file: Lab11.md
+      characters: ['#', '-', '`', '|', '>']
+      max_file_bytes: 200000
+    vision_files:
+      - imgs/lab11_scanf.png
+      - imgs/lab11_file.png
+      - imgs/lab11_phase1.png
+    review_points:
+      - >-
+        本次只提交 Lab11.md 和三张指定 PNG 共 4 个文件；姓名和 10 位学号须与登记身份一致，保留模板标题、说明、表格和图片引用，仅替换填写提示和源码占位注释。不提交 .c 源码文件、可执行文件、bomb 或文本文件。
+      - >-
+        任务 1 粘贴的 scanf_task.c 应使用带宽度限制（如 %15s）的 scanf 读入 1 个字符串（学号）和 2 个整数，并检查返回值是否等于 3：不等于 3 时输出含实际读入项数的错误提示并返回非零；等于 3 时输出学号、两个整数及它们的和与乘积并返回 0。接受等价变量名与输出格式差异。
+      - >-
+        任务 2 粘贴的 file_task.c 应使用 fopen("secret.txt", "r") 打开文件并判断 fp == NULL（打不开时报错返回非零），用 fgets 按缓冲区大小读入一行、去掉行尾换行符并 fclose，再用 strcmp 与含本人 10 位学号的预期字符串比对，一致输出 PASS、不一致输出 WRONG。接受 strlen 或 strcspn 等等价去换行写法。
+      - >-
+        任务 3 双路径观察表两行均须填写完整：第一轮（本人学号）对应本人 10 位学号、eax 为 1、ZF 未置位（0）、je 后 rip 落到 0x400ef2（call explode_bomb）；第二轮（answers.txt）对应第一关正确字符串、eax 为 0、ZF 置位（1）、je 后 rip 跳到 0x400ef7（add rsp, 0x8）。接受等价地址、偏移与数值写法。
+      - >-
+        任务 3 的三道简答题均须填写本人解释，不能留空或保留占位提示：第 1 题结合 test eax, eax 与 ZF 说明 eax=0 时 ZF=1 使 je 跳过 explode_bomb；第 2 题指出两次 x/gx $rsp 读到返回地址 0x400e3f（对应 main+159 的 call phase_defused），删掉 add rsp, 0x8 直接 ret 会弹出错误/垃圾地址导致跳飞或崩溃；第 3 题说明 sizeof(line) 防止缓冲区溢出/写越界，去掉末尾 '\n' 避免影响 strcmp 比对。接受简短、口语化或等价表述；文本审核不因看不到截图判缺少视觉证据，不要求实际编译运行代码。
+      - >-
+        迟交由系统按 tiered 分段规则自动限制成绩上限，不阻止合并；文本审核只检查作业内容本身是否完整准确，严禁以超过截止时间、推送时间晚于截止时间为由判定 FAIL，也不要将报告模板中的截止时间说明当成内容驳回依据。
+    vision_review_points:
+      - >-
+        lab11_scanf.png 应能辨认 scanf_task.c 的编译命令及两次终端运行结果：正确输入（含本人 10 位学号与两个整数）输出学号及两数之和与乘积；错误输入（整数位置输字母等）能通过返回值报错并提示实际读入项数。
+      - >-
+        lab11_file.png 应能辨认 file_task.c 的编译命令及三种测试输出：secret.txt 内容匹配输出 PASS、内容不匹配输出 WRONG、文件不存在或改名后触发 fp == NULL 报错分支。允许测试顺序、命令和报错文案差异。
+      - >-
+        lab11_phase1.png 应能辨认第二轮（正确输入 / answers.txt）在 GDB 调试 phase_1 时的终端输出，包含 eax 为 0、eflags 含 ZF、je 跳到 0x400ef7 以及 ret 前 x/gx $rsp 读出 0x400e3f（或 0x0000000000400e3f）。接受 GDB 命令简写与等价查看方式。
+      - >-
+        三张截图均来自本人 Kali 终端与 GDB 实际操作，关键命令和输出清晰可辨认即可，允许不同主题、布局、缩放和界面语言；不使用手机拍屏反光模糊或网上截图冒充。
