@@ -594,8 +594,8 @@ int main(void) {
 
 | 调试轮次 | `x/s $rdi` 读到的内容 | `strings_not_equal` 返回的 `eax` | `test eax, eax` 后的 `ZF` | 执行 `je` 后的 `$rip` |
 | :--- | :--- | :--- | :--- | :--- |
-| 第一轮（本人学号） | （2026010006） | （0x0000000000400ee9 ） | （1） | （0x0000000000400ef2） |
-| 第二轮（`answers.txt`） | （0x0000000000400e3f） | （0x0000000000400eee） | （0） | （0x0000000000400e3f） |
+| 第一轮（本人学号） | `2026010006` | 1 | 0 | `0x400ef2`（`call explode_bomb`） |
+| 第二轮（`answers.txt`） | `Border relations with Canada have never been better.` | 0 | 1 | `0x400ef7`（`add rsp, 0x8`） |
 
 1. 为什么 `strings_not_equal` 返回 `0` 时，`je` 反而会跳过去避开 `explode_bomb`？结合 `test eax, eax` 与 `ZF` 说明。
 
@@ -603,7 +603,7 @@ int main(void) {
 
 2. 第二轮中，在 `phase_1` 入口和 `ret` 之前两次执行 `x/gx $rsp` 读到的 8 字节地址是什么？它在 `main` 里对应哪一条指令？如果把 `add rsp, 0x8` 删掉直接执行 `ret`，会发生什么问题？
 
-   > 本人解释：0x0000000000400e3f，对应下一条函数的指令地址（返回地址），会把错误的垃圾数据分享给rip寄存器，导致程序崩溃。
+   > 本人解释：两次读到的都是 `0x0000000000400e3f`，它是 `main` 中 `call phase_1` 之后那条指令的地址，也就是 `call` 压栈的返回地址（入口时在栈顶，`add rsp, 0x8` 之后又回到栈顶）。如果把 `add rsp, 0x8` 删掉直接执行 `ret`，此时 `$rsp` 还停在返回地址下方 8 字节，`ret` 会把这块错位的数据当成返回地址弹给 `rip`，程序跳到无效地址直接崩溃。
 
 3. 在任务 2 中，为什么 `fgets(line, sizeof(line), fp)` 必须传入缓冲区大小 `sizeof(line)`，并且读取后常常需要去掉末尾的 `'\n'`？
 
